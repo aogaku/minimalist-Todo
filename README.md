@@ -4,6 +4,8 @@
 
 HTML / CSS / Vanilla JavaScript だけで作られており、ビルドツールやパッケージマネージャーは不要です。
 
+公開ページ: https://aogaku.github.io/minimalist-Todo/
+
 ## 使い方
 
 1. `index.html` をブラウザで開きます。
