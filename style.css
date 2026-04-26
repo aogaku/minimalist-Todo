@@ -86,6 +86,7 @@ input:focus-visible {
 	border-radius: 28px;
 	box-shadow: var(--shadow);
 	padding: 1.5rem;
+	overflow: hidden;
 }
 
 .todo-form {
@@ -200,6 +201,7 @@ input:focus-visible {
 .filter-button {
 	background: rgba(31, 36, 48, 0.06);
 	color: var(--text-muted);
+	white-space: nowrap;
 }
 
 .filter-button.is-active {
@@ -298,6 +300,11 @@ input:focus-visible {
 	justify-content: space-between;
 }
 
+.todo-edit-row .todo-edit-input {
+	flex: 1;
+	min-width: 0;
+}
+
 .action-button {
 	background: rgba(31, 36, 48, 0.06);
 	color: var(--text-main);
@@ -350,9 +357,34 @@ input:focus-visible {
 	border: 0;
 }
 
+@media (max-width: 900px) {
+	.app-shell {
+		width: min(100%, calc(100% - 1.5rem));
+		padding: 2.5rem 0;
+	}
+
+	.hero h1 {
+		font-size: clamp(2.2rem, 7vw, 3.6rem);
+	}
+
+	.todo-card {
+		padding: 1.25rem;
+		border-radius: 24px;
+	}
+}
+
 @media (max-width: 720px) {
 	.app-shell {
-		padding: 2rem 0;
+		width: min(100%, calc(100% - 1rem));
+		padding: 1.5rem 0;
+	}
+
+	.hero {
+		margin-bottom: 1.5rem;
+	}
+
+	.hero-copy {
+		font-size: 0.98rem;
 	}
 
 	.todo-form,
@@ -360,13 +392,38 @@ input:focus-visible {
 		grid-template-columns: 1fr;
 	}
 
+	.primary-button,
+	.secondary-button {
+		width: 100%;
+		justify-content: center;
+	}
+
+	.toolbar {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.filters {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		width: 100%;
+	}
+
+	.filter-button {
+		width: 100%;
+		text-align: center;
+	}
+
 	.todo-item {
 		grid-template-columns: auto minmax(0, 1fr);
+		align-items: start;
+		padding: 0.95rem;
 	}
 
 	.todo-actions {
 		grid-column: 1 / -1;
 		justify-content: flex-start;
+		padding-left: 3.25rem;
 	}
 
 	.todo-edit-row {
@@ -375,6 +432,72 @@ input:focus-visible {
 	}
 
 	.todo-edit-row .todo-actions {
+		padding-left: 0;
 		justify-content: flex-end;
+	}
+}
+
+@media (max-width: 540px) {
+	body {
+		font-size: 15px;
+	}
+
+	.app-shell {
+		width: 100%;
+		padding: 1rem 0 1.5rem;
+	}
+
+	.hero {
+		padding-inline: 1rem;
+	}
+
+	.hero h1 {
+		font-size: clamp(1.9rem, 9vw, 2.8rem);
+	}
+
+	.todo-card {
+		border-radius: 22px;
+		padding: 1rem;
+	}
+
+	.input,
+	.todo-edit-input {
+		padding: 0.95rem 1rem;
+		border-radius: 16px;
+	}
+
+	.filters {
+		grid-template-columns: 1fr;
+	}
+
+	.todo-item {
+		grid-template-columns: 1fr;
+		gap: 0.85rem;
+	}
+
+	.todo-toggle {
+		width: 100%;
+		height: 3rem;
+		border-radius: 16px;
+	}
+
+	.todo-actions {
+		padding-left: 0;
+	}
+
+	.todo-actions,
+	.todo-edit-row .todo-actions {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		width: 100%;
+	}
+
+	.action-button {
+		width: 100%;
+		text-align: center;
+	}
+
+	.footer-note {
+		flex-direction: column;
 	}
 }
