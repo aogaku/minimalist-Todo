@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -8,13 +8,62 @@
 	<title>Minimalist Todo</title>
 </head>
 <body>
-	<h1>todo</h1>
-	<form id="form">
-		<input type="text" class="input" id="input" placeholder="Enter to do" autocomplete="off"></input>
-		<ul class="todo" id="todo">
-		</ul>
-	</form>
-	<small>Left click to toggle completed <br> Right click to delete todo</small>
+	<main class="app-shell">
+		<section class="hero">
+			<p class="eyebrow">Minimalist Todo</p>
+			<h1>今日のやることを、気持ちよく整理。</h1>
+			<p class="hero-copy">追加・完了・絞り込み・編集まで、1画面でテンポよく扱える Todo アプリです。</p>
+		</section>
+
+		<section class="todo-card">
+			<form id="form" class="todo-form">
+				<label class="sr-only" for="input">新しいタスク</label>
+				<input
+					type="text"
+					class="input"
+					id="input"
+					placeholder="新しいタスクを入力"
+					autocomplete="off"
+					required
+				>
+				<button class="primary-button" type="submit">追加</button>
+			</form>
+
+			<div class="overview">
+				<div class="stat-card">
+					<span class="stat-value" id="total-count">0</span>
+					<span class="stat-label">全体</span>
+				</div>
+				<div class="stat-card">
+					<span class="stat-value" id="active-count">0</span>
+					<span class="stat-label">進行中</span>
+				</div>
+				<div class="stat-card">
+					<span class="stat-value" id="completed-count">0</span>
+					<span class="stat-label">完了</span>
+				</div>
+			</div>
+
+			<div class="toolbar">
+				<div class="filters" aria-label="Todo filter">
+					<button class="filter-button is-active" type="button" data-filter="all">すべて</button>
+					<button class="filter-button" type="button" data-filter="active">進行中</button>
+					<button class="filter-button" type="button" data-filter="completed">完了</button>
+				</div>
+
+				<button id="clear-completed" class="secondary-button" type="button">完了済みを削除</button>
+			</div>
+
+			<ul class="todo-list" id="todo" aria-live="polite"></ul>
+			<p class="empty-state" id="empty-state" hidden>表示できるタスクがありません。新しいタスクを追加してみましょう。</p>
+
+			<div class="footer-note">
+				<p id="status-text">まだタスクはありません。</p>
+				<small>ダブルクリックで編集、フィルターで見たい状態だけに絞り込めます。</small>
+			</div>
+		</section>
+	</main>
+
 	<script src="index.js"></script>
 </body>
 </html>
