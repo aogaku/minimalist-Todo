@@ -17,15 +17,23 @@
 
 		<section class="todo-card">
 			<form id="form" class="todo-form">
-				<label class="sr-only" for="input">新しいタスク</label>
-				<input
-					type="text"
-					class="input"
-					id="input"
-					placeholder="新しいタスクを入力"
-					autocomplete="off"
-					required
-				>
+				<div class="form-fields">
+					<label class="sr-only" for="input">新しいタスク</label>
+					<input
+						type="text"
+						class="input"
+						id="input"
+						placeholder="新しいタスクを入力"
+						autocomplete="off"
+						required
+					>
+					<label class="sr-only" for="due-date">日時を選択</label>
+					<input
+						type="datetime-local"
+						class="input datetime-input"
+						id="due-date"
+					>
+				</div>
 				<button class="primary-button" type="submit">追加</button>
 			</form>
 
@@ -59,7 +67,7 @@
 
 			<div class="footer-note">
 				<p id="status-text">まだタスクはありません。</p>
-				<small>ダブルクリックで編集、フィルターで見たい状態だけに絞り込めます。</small>
+				<small>ダブルクリックで編集、日時はカレンダーから選択、フィルターで見たい状態だけに絞り込めます。</small>
 			</div>
 		</section>
 	</main>

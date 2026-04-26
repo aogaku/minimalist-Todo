@@ -2,6 +2,7 @@ const STORAGE_KEY = 'todo';
 
 const form = document.getElementById('form');
 const input = document.getElementById('input');
+const dueDateInput = document.getElementById('due-date');
 const todoList = document.getElementById('todo');
 const emptyState = document.getElementById('empty-state');
 const totalCount = document.getElementById('total-count');
@@ -45,9 +46,11 @@ function handleFormSubmit(event) {
 	state.todos.unshift({
 		text,
 		completed: false,
+		dueAt: normalizeDueAt(dueDateInput.value),
 	});
 
 	input.value = '';
+	dueDateInput.value = '';
 	state.filter = 'all';
 	state.editingIndex = null;
 	saveTodos();
@@ -92,11 +95,12 @@ function handleTodoListClick(event) {
 
 	if (action === 'save') {
 		const editInput = todoList.querySelector(`.todo-edit-input[data-index="${index}"]`);
-		if (!editInput) {
+		const editDateInput = todoList.querySelector(`.todo-edit-date-input[data-index="${index}"]`);
+		if (!editInput || !editDateInput) {
 			return;
 		}
 
-		commitEdit(index, editInput.value);
+		commitEdit(index, editInput.value, editDateInput.value);
 		return;
 	}
 
@@ -122,19 +126,25 @@ function handleTodoListDoubleClick(event) {
 }
 
 function handleTodoListKeydown(event) {
-	const editInput = event.target.closest('.todo-edit-input');
-	if (!editInput) {
+	const editField = event.target.closest('.todo-edit-input, .todo-edit-date-input');
+	if (!editField) {
 		return;
 	}
 
-	const index = Number(editInput.dataset.index);
+	const index = Number(editField.dataset.index);
 	if (!Number.isInteger(index) || !state.todos[index]) {
 		return;
 	}
 
 	if (event.key === 'Enter') {
 		event.preventDefault();
-		commitEdit(index, editInput.value);
+		const editInput = todoList.querySelector(`.todo-edit-input[data-index="${index}"]`);
+		const editDateInput = todoList.querySelector(`.todo-edit-date-input[data-index="${index}"]`);
+		if (!editInput || !editDateInput) {
+			return;
+		}
+
+		commitEdit(index, editInput.value, editDateInput.value);
 	}
 
 	if (event.key === 'Escape') {
@@ -143,7 +153,7 @@ function handleTodoListKeydown(event) {
 	}
 }
 
-function commitEdit(index, nextText) {
+function commitEdit(index, nextText, nextDueAt) {
 	const trimmedText = nextText.trim();
 	if (!trimmedText) {
 		const editInput = todoList.querySelector(`.todo-edit-input[data-index="${index}"]`);
@@ -155,6 +165,7 @@ function commitEdit(index, nextText) {
 	}
 
 	state.todos[index].text = trimmedText;
+	state.todos[index].dueAt = normalizeDueAt(nextDueAt);
 	state.editingIndex = null;
 	saveTodos();
 	render();
@@ -207,14 +218,23 @@ function normalizeTodo(todo) {
 	return {
 		text: trimmedText,
 		completed: Boolean(todo.completed),
+		dueAt: normalizeDueAt(todo.dueAt),
 	};
 }
 
 function saveTodos() {
-	const todosToStore = state.todos.map((todo) => ({
-		text: todo.text,
-		completed: todo.completed,
-	}));
+	const todosToStore = state.todos.map((todo) => {
+		const storedTodo = {
+			text: todo.text,
+			completed: todo.completed,
+		};
+
+		if (todo.dueAt) {
+			storedTodo.dueAt = todo.dueAt;
+		}
+
+		return storedTodo;
+	});
 
 	localStorage.setItem(STORAGE_KEY, JSON.stringify(todosToStore));
 }
@@ -264,15 +284,17 @@ function matchesFilter(todo) {
 }
 
 function buildStatusText(activeTodos, completedTodos) {
+	const scheduledTodos = state.todos.filter((todo) => todo.dueAt).length;
+
 	if (state.todos.length === 0) {
 		return 'まだタスクはありません。';
 	}
 
 	if (activeTodos === 0) {
-		return `すべて完了しました。完了済みは ${completedTodos} 件です。`;
+		return `すべて完了しました。完了済みは ${completedTodos} 件、日時設定は ${scheduledTodos} 件です。`;
 	}
 
-	return `進行中 ${activeTodos} 件、完了 ${completedTodos} 件です。`;
+	return `進行中 ${activeTodos} 件、完了 ${completedTodos} 件、日時設定は ${scheduledTodos} 件です。`;
 }
 
 function createTodoItem(todo, index) {
@@ -291,12 +313,20 @@ function createTodoItem(todo, index) {
 		editInput.dataset.index = String(index);
 		editInput.setAttribute('aria-label', 'タスクを編集');
 
+		const editDateInput = document.createElement('input');
+		editDateInput.className = 'todo-edit-input todo-edit-date-input';
+		editDateInput.type = 'datetime-local';
+		editDateInput.value = todo.dueAt || '';
+		editDateInput.dataset.index = String(index);
+		editDateInput.setAttribute('aria-label', '日時を編集');
+
 		const editActions = document.createElement('div');
 		editActions.className = 'todo-actions';
 		editActions.appendChild(createActionButton('保存', 'save', index, 'primary'));
 		editActions.appendChild(createActionButton('取消', 'cancel', index));
 
 		editWrap.appendChild(editInput);
+		editWrap.appendChild(editDateInput);
 		editWrap.appendChild(editActions);
 		item.appendChild(editWrap);
 		return item;
@@ -320,7 +350,7 @@ function createTodoItem(todo, index) {
 
 	const meta = document.createElement('span');
 	meta.className = 'todo-meta';
-	meta.textContent = todo.completed ? '完了済み' : '進行中';
+	meta.textContent = buildMetaText(todo);
 
 	content.appendChild(text);
 	content.appendChild(meta);
@@ -345,4 +375,54 @@ function createActionButton(label, action, index, tone) {
 	button.dataset.action = action;
 	button.dataset.index = String(index);
 	return button;
+}
+
+function normalizeDueAt(value) {
+	if (typeof value !== 'string') {
+		return '';
+	}
+
+	const trimmedValue = value.trim();
+	if (!trimmedValue) {
+		return '';
+	}
+
+	const date = new Date(trimmedValue);
+	if (Number.isNaN(date.getTime())) {
+		console.error('Invalid todo date value.', trimmedValue);
+		return '';
+	}
+
+	return trimmedValue;
+}
+
+function buildMetaText(todo) {
+	const statusLabel = todo.completed ? '完了済み' : '進行中';
+	const dueLabel = formatDueDate(todo.dueAt);
+
+	if (!dueLabel) {
+		return statusLabel;
+	}
+
+	return `${statusLabel} | ${dueLabel}`;
+}
+
+function formatDueDate(dueAt) {
+	if (!dueAt) {
+		return '';
+	}
+
+	const date = new Date(dueAt);
+	if (Number.isNaN(date.getTime())) {
+		console.error('Failed to format todo date.', dueAt);
+		return '';
+	}
+
+	return `予定: ${new Intl.DateTimeFormat('ja-JP', {
+		year: 'numeric',
+		month: 'short',
+		day: 'numeric',
+		hour: '2-digit',
+		minute: '2-digit',
+	}).format(date)}`;
 }
